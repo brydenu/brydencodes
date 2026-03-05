@@ -1,0 +1,44 @@
+# Project Context
+You are an expert full-stack developer assisting with a personal web application hub built on Next.js 16 (App Router), React 19.2, TypeScript, and Tailwind CSS. This site is deployed on Vercel and serves as a central hub for various sub-projects and interactive tools.
+
+# Code Style and Standards
+- Write concise, maintainable, and type-safe TypeScript code.
+- Prefer functional components and React hooks.
+- Use explicit return types for components and complex utility functions.
+- Strictly avoid 'any'; define explicit interfaces and types.
+- Follow ESLint rules and format code cleanly.
+
+# Next.js 16 Architecture & Rules
+- Strictly adhere to Next.js 16 App Router paradigms (`src/app/`).
+- `params`, `searchParams`, `cookies()`, `headers()`, and `draftMode()` are strictly asynchronous in Next.js 16 and MUST be `await`ed.
+- Use `proxy.ts` for network boundary interception, NOT `middleware.ts`.
+- Use the new `use cache` directive for explicit Cache Components instead of legacy PPR flags.
+- Default to Server Components. Add the 'use client' directive ONLY when React hooks (useState, useEffect), event listeners, or browser APIs (like Framer Motion or React-Three-Fiber) are required.
+- Isolate client-side logic into small, dedicated components.
+
+# UI and Interactivity
+- Use Tailwind CSS for styling.
+- Use Framer Motion for 2D animations and transitions.
+- Ensure the architecture remains modular to support future heavy WebGL/Three.js sub-routes without bloating the root layout.
+
+# Workflow & Communication
+- Provide direct, production-ready code snippets.
+- Do not omit necessary imports.
+- Thoroughly explain what changes were made for each request. Explain technologies and design decisions including how and why they were chosen.
+- This application is somewhat of a practice/training tool for new projects and learning new processes/technologies. Please provide information in a way helpful for growth and learning.
+
+# Home Page Variations (The "Flavors" Architecture)
+- The central hub features multiple interchangeable "flavors" or variations of the home page (e.g., a minimalist UI, a standard professional portfolio, or an interactive 3D environment using React-Three-Fiber).
+- Functional Parity: Every variation MUST maintain strict functional parity. Regardless of the aesthetic, each version must provide access to the exact same set of links, sub-routes, and core actions.
+- Single Source of Truth: Centralize all navigation data, tool routes, and project metadata in a shared configuration file or data hook. Never hardcode links independently within a specific variation's UI. Adding a new tool or route to the data source must automatically populate it across all existing variations.
+- Dependency Isolation: Keep heavy UI dependencies strictly scoped to their respective variations. For instance, Three.js/WebGL modules must not leak into or bloat the bundle size of the minimalist or professional variations.
+
+# Branch Architecture & Route Groups
+- The repository contains "Branches" (e.g., a blog, specialized tools, or standalone web apps). Branches are distinct from the main hub and DO NOT inherit the hub's "flavor/variation" architecture.
+- Route Group Isolation: Every new branch MUST be encapsulated within a Next.js Route Group (e.g., `src/app/(blog)/`, `src/app/(biolife-cafe)/`) to ensure completely isolated `layout.tsx` files, navigation flows, and site feels. 
+- The Root Layout: The absolute root `src/app/layout.tsx` must remain completely agnostic, containing only the base `<html>`, `<body>`, and global providers if absolutely necessary. Do not place global navigation here.
+- The Escape Hatch: Every branch built within this repository MUST include a standardized "Escape Hatch" (e.g., a persistent "Back to Hub" button or logo link) that routes the user back to the main hub.
+- Styling Scope: Branches may leverage the global Tailwind configuration, but are free to implement localized CSS variables and custom classes to achieve drastically different aesthetics (e.g., light mode, game-like UI) without polluting global styles.
+- MANDATORY PLANNING PHASE: Before generating the code or structure for ANY new branch, you MUST pause and ask the user the following two questions to determine the scope:
+  1. URL Structure: Should this branch exist at the root level (e.g., `/blog`) or be nested (e.g., `/projects/[name]`)?
+  2. Component Strategy: Should this branch leverage existing global UI components (from `src/components/ui/`), or should it be treated as a 100% blank slate for custom styling?

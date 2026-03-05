@@ -1,0 +1,36 @@
+/* Blog branch: distinct but consistent. Uses local CSS variables so the branch can have its own feel without polluting global. */
+.blog-branch {
+  --blog-background: #fafafa;
+  --blog-foreground: #171717;
+  --blog-muted: #525252;
+  --blog-border: #e5e5e5;
+  --blog-accent: #0f766e;
+}
+
+.dark .blog-branch {
+  --blog-background: #0a0a0a;
+  --blog-foreground: #fafafa;
+  --blog-muted: #a3a3a3;
+  --blog-border: #262626;
+  --blog-accent: #2dd4bf;
+}
+
+.blog-main {
+  max-width: 42rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+@media (min-width: 768px) {
+  .blog-main {
+    padding: 2rem 1.5rem 4rem;
+  }
+}
+
+.blog-prose {
+  line-height: 1.75;
+}
+.blog-prose > * + * {
+  margin-top: 0.75em;
+}
