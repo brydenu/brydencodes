@@ -6,14 +6,30 @@ import type { PostInsert, PostUpdate } from "@/lib/blog/types";
 
 const BLOG_COVERS_BUCKET = "blog-covers";
 
+/** Generate URL-safe slug from title (e.g. "My Post Title!" -> "my-post-title"). */
+function slugFromTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "") || "post";
+}
+
 export async function createPost(formData: FormData): Promise<{ error?: string; id?: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
-  const slug = (formData.get("slug") as string)?.trim();
   const title = (formData.get("title") as string)?.trim();
-  if (!slug || !title) return { error: "Slug and title are required" };
+  if (!title) return { error: "Title is required" };
+
+  const body = (formData.get("body") as string)?.trim() ?? "";
+  if (!body) return { error: "Body is required" };
+
+  const rawSlug = (formData.get("slug") as string)?.trim();
+  const slug = rawSlug ? rawSlug : slugFromTitle(title);
 
   const publishedAt = (formData.get("published_at") as string) || null;
   const scheduledFor = (formData.get("scheduled_for") as string) || null;
@@ -24,7 +40,7 @@ export async function createPost(formData: FormData): Promise<{ error?: string; 
     slug,
     title,
     description: (formData.get("description") as string)?.trim() || null,
-    body: (formData.get("body") as string)?.trim() || "",
+    body,
     published_at: publishedAt ? new Date(publishedAt).toISOString() : null,
     scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
     cover_image_url: (formData.get("cover_image_url") as string) || null,
@@ -46,9 +62,14 @@ export async function updatePost(
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
-  const slug = (formData.get("slug") as string)?.trim();
   const title = (formData.get("title") as string)?.trim();
-  if (!slug || !title) return { error: "Slug and title are required" };
+  if (!title) return { error: "Title is required" };
+
+  const body = (formData.get("body") as string)?.trim() ?? "";
+  if (!body) return { error: "Body is required" };
+
+  const rawSlug = (formData.get("slug") as string)?.trim();
+  const slug = rawSlug ? rawSlug : slugFromTitle(title);
 
   const publishedAt = (formData.get("published_at") as string) || null;
   const scheduledFor = (formData.get("scheduled_for") as string) || null;
@@ -59,7 +80,7 @@ export async function updatePost(
     slug,
     title,
     description: (formData.get("description") as string)?.trim() || null,
-    body: (formData.get("body") as string)?.trim() || "",
+    body,
     published_at: publishedAt ? new Date(publishedAt).toISOString() : null,
     scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
     cover_image_url: (formData.get("cover_image_url") as string) || null,

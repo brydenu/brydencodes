@@ -26,12 +26,20 @@ export function PostForm(
   const [title, setTitle] = useState(post?.title ?? "");
   const [description, setDescription] = useState(post?.description ?? "");
   const [body, setBody] = useState(post?.body ?? "");
-  const [publishedAt, setPublishedAt] = useState(
-    post?.published_at ? post.published_at.slice(0, 16) : ""
+  const [schedulePost, setSchedulePost] = useState(
+    !!(post?.scheduled_for ?? post?.published_at)
   );
-  const [scheduledFor, setScheduledFor] = useState(
-    post?.scheduled_for ? post.scheduled_for.slice(0, 16) : ""
-  );
+  const [scheduledAt, setScheduledAt] = useState(() => {
+    const raw = post?.scheduled_for ?? post?.published_at;
+    if (!raw) return "";
+    try {
+      const d = new Date(raw);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch {
+      return "";
+    }
+  });
   const [tags, setTags] = useState(post?.tags?.join(", ") ?? "");
   const [coverUrl, setCoverUrl] = useState(post?.cover_image_url ?? "");
   const [uploading, setUploading] = useState(false);
@@ -47,6 +55,25 @@ export function PostForm(
     if (result.url) setCoverUrl(result.url);
   }
 
+  function applyPublishFields(formData: FormData): void {
+    const action = formData.get("action") as string | null;
+    if (action === "draft") {
+      formData.set("published_at", "");
+      formData.set("scheduled_for", "");
+      return;
+    }
+    const schedule = formData.get("schedule_post") === "true";
+    const at = (formData.get("scheduled_at") as string)?.trim();
+    if (schedule && at) {
+      const iso = new Date(at).toISOString();
+      formData.set("published_at", iso);
+      formData.set("scheduled_for", iso);
+    } else {
+      formData.set("published_at", new Date().toISOString());
+      formData.set("scheduled_for", "");
+    }
+  }
+
   async function runCreate(
     _prev: unknown,
     formData: FormData
@@ -55,8 +82,7 @@ export function PostForm(
     formData.set("title", title);
     formData.set("description", description);
     formData.set("body", body);
-    formData.set("published_at", publishedAt);
-    formData.set("scheduled_for", scheduledFor);
+    applyPublishFields(formData);
     formData.set("tags", tags);
     formData.set("cover_image_url", coverUrl);
     return createPost(formData);
@@ -70,8 +96,7 @@ export function PostForm(
     formData.set("title", title);
     formData.set("description", description);
     formData.set("body", body);
-    formData.set("published_at", publishedAt);
-    formData.set("scheduled_for", scheduledFor);
+    applyPublishFields(formData);
     formData.set("tags", tags);
     formData.set("cover_image_url", coverUrl);
     if (props.mode === "edit") return props.action(props.post.id, formData);
@@ -111,7 +136,7 @@ export function PostForm(
 
       <div>
         <label htmlFor="title" className="block text-sm font-medium text-[var(--blog-foreground)]">
-          Title
+          Title <span className="text-[var(--blog-muted)]">(required)</span>
         </label>
         <input
           id="title"
@@ -126,7 +151,7 @@ export function PostForm(
 
       <div>
         <label htmlFor="slug" className="block text-sm font-medium text-[var(--blog-foreground)]">
-          Slug (URL)
+          Slug (URL, optional)
         </label>
         <input
           id="slug"
@@ -134,8 +159,7 @@ export function PostForm(
           type="text"
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
-          required
-          placeholder="my-post-title"
+          placeholder="Leave empty to generate from title"
           className="mt-1 w-full rounded-md border border-[var(--blog-border)] bg-[var(--blog-background)] px-3 py-2 font-mono text-sm text-[var(--blog-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--blog-accent)]"
         />
       </div>
@@ -156,7 +180,7 @@ export function PostForm(
 
       <div>
         <label className="block text-sm font-medium text-[var(--blog-foreground)]">
-          Body
+          Body <span className="text-[var(--blog-muted)]">(required)</span>
         </label>
         <input type="hidden" name="body" value={body} />
         <div className="mt-1">
@@ -168,13 +192,22 @@ export function PostForm(
         <label className="block text-sm font-medium text-[var(--blog-foreground)]">
           Cover image
         </label>
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleCoverChange}
-          className="mt-1 text-sm text-[var(--blog-muted)]"
-        />
-        {uploading && <span className="ml-2 text-sm text-[var(--blog-muted)]">Uploading…</span>}
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <input
+            id="cover_image"
+            type="file"
+            accept="image/*"
+            onChange={handleCoverChange}
+            className="sr-only"
+          />
+          <label
+            htmlFor="cover_image"
+            className="cursor-pointer rounded-md border border-[var(--blog-border)] bg-[var(--blog-background)] px-4 py-2 text-sm font-medium text-[var(--blog-foreground)] hover:bg-[var(--blog-border)] focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--blog-accent)]"
+          >
+            Browse
+          </label>
+          {uploading && <span className="text-sm text-[var(--blog-muted)]">Uploading…</span>}
+        </div>
         {coverUrl && (
           <p className="mt-2 text-sm text-[var(--blog-muted)]">
             Current: <span className="truncate">{coverUrl}</span>
@@ -198,45 +231,56 @@ export function PostForm(
         />
       </div>
 
-      <div className="flex flex-wrap gap-6">
-        <div>
-          <label htmlFor="published_at" className="block text-sm font-medium text-[var(--blog-foreground)]">
-            Publish at (optional, leave empty for draft)
-          </label>
+      <div>
+        <label className="flex cursor-pointer items-center gap-2">
           <input
-            id="published_at"
-            name="published_at"
-            type="datetime-local"
-            value={publishedAt}
-            onChange={(e) => setPublishedAt(e.target.value)}
-            className="mt-1 rounded-md border border-[var(--blog-border)] bg-[var(--blog-background)] px-3 py-2 text-[var(--blog-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--blog-accent)]"
+            type="checkbox"
+            checked={schedulePost}
+            onChange={(e) => setSchedulePost(e.target.checked)}
+            className="h-4 w-4 rounded border-[var(--blog-border)] text-[var(--blog-accent)] focus:ring-[var(--blog-accent)]"
           />
-        </div>
-        <div>
-          <label htmlFor="scheduled_for" className="block text-sm font-medium text-[var(--blog-foreground)]">
-            Scheduled for (optional)
-          </label>
-          <input
-            id="scheduled_for"
-            name="scheduled_for"
-            type="datetime-local"
-            value={scheduledFor}
-            onChange={(e) => setScheduledFor(e.target.value)}
-            className="mt-1 rounded-md border border-[var(--blog-border)] bg-[var(--blog-background)] px-3 py-2 text-[var(--blog-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--blog-accent)]"
-          />
-        </div>
+          <span className="text-sm font-medium text-[var(--blog-foreground)]">
+            Schedule post?
+          </span>
+        </label>
+        {schedulePost && (
+          <div className="mt-2">
+            <label htmlFor="scheduled_at" className="block text-sm text-[var(--blog-muted)]">
+              Publish at
+            </label>
+            <input
+              id="scheduled_at"
+              name="scheduled_at"
+              type="datetime-local"
+              value={scheduledAt}
+              onChange={(e) => setScheduledAt(e.target.value)}
+              className="mt-1 rounded-md border border-[var(--blog-border)] bg-[var(--blog-background)] px-3 py-2 text-[var(--blog-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--blog-accent)]"
+            />
+          </div>
+        )}
+        <input type="hidden" name="schedule_post" value={schedulePost ? "true" : ""} />
       </div>
 
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-3">
         <button
           type="submit"
+          name="action"
+          value="publish"
           className="rounded-md bg-[var(--blog-accent)] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
         >
-          {isEdit ? "Update post" : "Create post"}
+          {isEdit ? "Update post" : "Publish"}
+        </button>
+        <button
+          type="submit"
+          name="action"
+          value="draft"
+          className="rounded-md border border-[var(--blog-border)] bg-[var(--blog-background)] px-4 py-2 text-sm font-medium text-[var(--blog-foreground)] hover:bg-[var(--blog-border)]"
+        >
+          Save draft
         </button>
         <Link
           href={isEdit ? `/blog/${post?.slug}` : "/blog"}
-          className="rounded-md border border-[var(--blog-border)] px-4 py-2 text-sm font-medium text-[var(--blog-foreground)]"
+          className="rounded-md border border-[var(--blog-border)] px-4 py-2 text-sm font-medium text-[var(--blog-foreground)] hover:bg-[var(--blog-border)]"
         >
           Cancel
         </Link>
