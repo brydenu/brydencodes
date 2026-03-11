@@ -25,6 +25,12 @@ const PROJECTS: ProjectItem[] = [
     size: "wide",
   },
   {
+    title: "Tasks",
+    description: "Kanban + Eisenhower task manager.",
+    href: "/tasks",
+    size: "wide",
+  },
+  {
     title: "Project Alpha",
     description: "Branching project or tool. Description and link TBD.",
     href: "#",

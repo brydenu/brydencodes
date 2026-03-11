@@ -19,7 +19,7 @@ export function BlogEditor({
 }: BlogEditorProps): React.ReactElement {
   const [, setToolbarTick] = useState(0);
 
-  const editor = useEditor({
+  const editor: Editor | null = useEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
@@ -140,6 +140,7 @@ function MenuBar({ editor }: { editor: Editor | null }): React.ReactElement {
   if (!editor) return <div className="h-10" />;
 
   function setLink(): void {
+    if (!editor) return;
     const previousUrl = editor.getAttributes("link").href;
     const url = window.prompt("URL", previousUrl ?? "https://");
     if (url == null) return;

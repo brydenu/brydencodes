@@ -1,0 +1,256 @@
+/* Tasks branch: light-only, clear color areas. */
+.tasks-branch {
+  color-scheme: light;
+  --tasks-background: #f8fafc;
+  --tasks-foreground: #0f172a;
+  --tasks-muted: #64748b;
+  --tasks-border: #e2e8f0;
+  --tasks-accent: #2563eb;
+  --tasks-accent-muted: #3b82f6;
+  /* Quadrant accents */
+  --tasks-q1: #dc2626;
+  --tasks-q2: #d97706;
+  --tasks-q3: #059669;
+  --tasks-q4: #475569;
+  /* Clear area backgrounds */
+  --tasks-area-white: #ffffff;
+  --tasks-area-focus: #eff6ff;
+  --tasks-area-muted: #f1f5f9;
+  /* Full-color row backgrounds */
+  --tasks-row-doing: #22c55e;
+  --tasks-row-q1: #ef4444;
+  --tasks-row-q3: #eab308;
+  --tasks-row-q2: #3b82f6;
+  --tasks-row-q4: #a855f7;
+  --tasks-row-done: #9ca3af;
+}
+
+/* Pointer cursor on interactive elements */
+.tasks-branch button,
+.tasks-branch [role="button"],
+.tasks-branch a[href] {
+  cursor: pointer;
+}
+
+.dark .tasks-branch {
+  /* Keep light theme for this branch */
+  --tasks-background: #f8fafc;
+  --tasks-foreground: #0f172a;
+  --tasks-muted: #64748b;
+  --tasks-border: #e2e8f0;
+  --tasks-accent: #2563eb;
+  --tasks-accent-muted: #3b82f6;
+  --tasks-q1: #dc2626;
+  --tasks-q2: #d97706;
+  --tasks-q3: #059669;
+  --tasks-q4: #475569;
+  --tasks-area-white: #ffffff;
+  --tasks-area-focus: #eff6ff;
+  --tasks-area-muted: #f1f5f9;
+  --tasks-row-doing: #22c55e;
+  --tasks-row-q1: #ef4444;
+  --tasks-row-q3: #eab308;
+  --tasks-row-q2: #3b82f6;
+  --tasks-row-q4: #a855f7;
+  --tasks-row-done: #9ca3af;
+}
+
+/* Full-width colored rows: sections touch; only first/last have rounded corners */
+.tasks-row {
+  margin-left: -1rem;
+  margin-right: -1rem;
+  margin-bottom: 0;
+  padding: 1.25rem 1rem;
+  border-radius: 0;
+  overflow: hidden;
+}
+.tasks-row:first-child {
+  border-radius: 12px 12px 0 0;
+}
+.tasks-row:last-child {
+  border-radius: 0 0 12px 12px;
+}
+@media (min-width: 768px) {
+  .tasks-row {
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+    padding: 1.5rem 1.5rem;
+  }
+}
+.tasks-row-doing {
+  background: var(--tasks-row-doing);
+}
+
+.tasks-row-q1 { background: var(--tasks-row-q1); }
+.tasks-row-q3 { background: var(--tasks-row-q3); }
+.tasks-row-q2 { background: var(--tasks-row-q2); }
+.tasks-row-q4 { background: var(--tasks-row-q4); }
+.tasks-row-done { background: var(--tasks-row-done); }
+
+.tasks-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  background: var(--tasks-accent);
+  color: white;
+  font-size: 0.9375rem;
+  box-shadow: 0 4px 14px 0 rgb(37 99 235 / 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.tasks-fab:hover {
+  box-shadow: 0 6px 20px 0 rgb(37 99 235 / 0.4);
+}
+.tasks-fab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--tasks-area-white), 0 0 0 6px var(--tasks-accent);
+}
+
+.tasks-floating-panel {
+  background: var(--tasks-area-white);
+  border: 1px solid var(--tasks-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px -10px rgb(0 0 0 / 0.2);
+}
+
+.tasks-branch .task-card {
+  background: var(--tasks-area-white);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06);
+}
+.tasks-branch .task-card:hover {
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08);
+}
+
+/* Doing cards: green border + strong glow */
+.task-card-doing {
+  border-width: 2px;
+  box-shadow:
+    0 4px 16px rgb(34 197 94 / 0.5),
+    0 0 24px rgb(34 197 94 / 0.4),
+    0 0 0 1px rgb(0 0 0 / 0.04);
+  animation: tasks-doing-card-glow 2.5s ease-in-out infinite;
+}
+.task-card-doing:hover {
+  box-shadow:
+    0 6px 20px rgb(34 197 94 / 0.55),
+    0 0 32px rgb(34 197 94 / 0.45),
+    0 0 0 1px rgb(0 0 0 / 0.04);
+}
+@keyframes tasks-doing-card-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 16px rgb(34 197 94 / 0.5),
+      0 0 24px rgb(34 197 94 / 0.4),
+      0 0 0 1px rgb(0 0 0 / 0.04);
+  }
+  50% {
+    box-shadow:
+      0 8px 24px rgb(34 197 94 / 0.6),
+      0 0 40px rgb(34 197 94 / 0.5),
+      0 0 56px rgb(34 197 94 / 0.25),
+      0 0 0 1px rgb(0 0 0 / 0.04);
+  }
+}
+
+/* Section hierarchy: clear color areas (light) */
+.tasks-section-stats {
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--tasks-border);
+  border-radius: 10px;
+  background: var(--tasks-area-white);
+}
+
+.tasks-section-focus {
+  padding: 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--tasks-border);
+  background: var(--tasks-area-focus);
+}
+
+.tasks-section-secondary {
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--tasks-border);
+  background: var(--tasks-area-white);
+}
+
+.tasks-section-collapse {
+  border: 1px solid var(--tasks-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tasks-area-white);
+}
+
+.tasks-row .tasks-section-collapse {
+  background: transparent;
+  border-color: rgb(0 0 0 / 0.1);
+}
+
+.tasks-row .tasks-section-collapse button {
+  background: transparent;
+}
+
+.tasks-row .tasks-section-collapse button:hover {
+  background: rgb(0 0 0 / 0.06);
+}
+
+/* All sections use same panel style as Doing (no left color bar) */
+.tasks-column-panel {
+  border: 1px solid var(--tasks-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tasks-area-white);
+}
+
+.tasks-column-panel-header {
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tasks-muted);
+  border-bottom: 1px solid var(--tasks-border);
+  background: var(--tasks-area-muted);
+}
+
+.tasks-column-panel-body {
+  padding: 1rem;
+  min-height: 8rem;
+}
+
+/* Cards wrap so multiple fit per row */
+.tasks-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.tasks-main {
+  max-width: 72rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.5rem 1rem 5rem; /* extra bottom for fixed Add task FAB */
+}
+
+@media (min-width: 768px) {
+  .tasks-main {
+    padding: 2rem 1.5rem 6rem;
+  }
+}
+
+/* Overdue / due-soon attention: yellow glow + pulse */
+@keyframes task-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(234, 179, 8, 0.15);
+  }
+}
+
+.task-needs-attention {
+  animation: task-pulse 2s ease-in-out infinite;
+  border-color: rgb(234, 179, 8) !important;
+}
