@@ -168,6 +168,7 @@ export function useTasksStore(): {
           | "promoteAfterDaysInLater"
           | "backlogLaterSince"
           | "completedAt"
+          | "statusEnteredAt"
         >
       >
     ) => {
